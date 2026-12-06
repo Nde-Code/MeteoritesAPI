@@ -6,6 +6,10 @@
             "version": "24"
         }
     },
-    "postCreateCommand": "npm install && echo \"IP_HASH_SALT=\\\"$IP_HASH_SALT\\\"\" > .dev.vars && npm run types",
+    "postCreateCommand": {
+        "Install npm Dependencies": "npm install",
+        "Configure Environment Variables": "printf 'IP_HASH_SALT=\"%s\"\\n' \"$IP_HASH_SALT\" > .dev.vars",
+        "Generate TypeScript Types": "npm run types"
+    },
     "remoteUser": "vscode"
 }
