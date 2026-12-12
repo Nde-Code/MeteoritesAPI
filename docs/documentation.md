@@ -222,7 +222,7 @@ The generated definitions are automatically picked up by TypeScript through the 
         "types": ["./worker-configuration.d.ts"],
         "resolveJsonModule": true
     },
-    "include": ["utilities", "worker-configuration.d.ts", "main.ts", "config.ts", "types"],
+    "include": ["src", "worker-configuration.d.ts", "main.ts", "config.ts"],
     "exclude": ["node_modules", "dist"]
 }
 ```
