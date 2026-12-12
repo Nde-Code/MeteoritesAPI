@@ -5,11 +5,11 @@ import {
     meteoritesByID,
     meteoritesByName,
     isCacheReady
-} from './utilities/cache.ts';
+} from './src/cache.ts';
 
-import type { Env, StaticConfig, RuntimeConfig, Filters } from './types/types.ts';
+import type { Env, StaticConfig, RuntimeConfig, Filters } from './src/types/types.ts';
 
-import type { Meteorite, Meteorites } from './types/meteorites.ts';
+import type { Meteorite, Meteorites } from './src/types/meteorites.ts';
 
 import { config } from './config.ts';
 
@@ -22,9 +22,9 @@ import {
     printLogLine,
     toNumber,
     applyRateLimit
-} from './utilities/utils.ts';
+} from './src/utils.ts';
 
-import { handleHealthCheck } from './utilities/health.ts';
+import { handleHealthCheck } from './src/health.ts';
 
 const configMinValues: Partial<Record<keyof StaticConfig, number>> = {
     RATE_LIMIT_INTERVAL_S: 1,

@@ -1,6 +1,6 @@
-import type { StaticConfig, RuntimeConfig } from '../types/types.ts';
+import type { StaticConfig, RuntimeConfig } from '../src/types/types.ts';
 
-import { checkTimeRateLimit, hashIP } from '../utilities/rate.ts';
+import { checkTimeRateLimit, hashIP } from '../src/rate.ts';
 
 export function createJsonResponse(body: object, status = 200, headers: HeadersInit = {}): Response {
     return new Response(JSON.stringify(body), {

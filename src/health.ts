@@ -9,7 +9,7 @@ import {
 
 import { createJsonResponse } from './utils.ts';
 
-import type { HealthCheckResult } from '../types/types.ts';
+import type { HealthCheckResult } from '../src/types/types.ts';
 
 export async function handleHealthCheck(): Promise<Response> {
     const checks = {

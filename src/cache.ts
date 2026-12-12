@@ -2,7 +2,7 @@ import rawData from '../data/meteorites_small.json';
 
 import { normalizeString, sortDistribution } from './utils.ts';
 
-import type { Meteorite, Meteorites, MeteoritesRaw, MeteoritesDBFormat } from '../types/meteorites.ts';
+import type { Meteorite, Meteorites, MeteoritesRaw, MeteoritesDBFormat } from '../src/types/meteorites.ts';
 
 type MeteoritesRoot = { meteorites: MeteoritesDBFormat };
 
