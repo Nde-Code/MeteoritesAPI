@@ -9,7 +9,7 @@ import {
 
 import type { Env, StaticConfig, RuntimeConfig, Filters } from './src/types/types.ts';
 
-import type { Meteorite, Meteorites } from './src/types/meteorites.ts';
+import type { Meteorite, Meteorites } from './src/types/meteorites.types.ts';
 
 import { config } from './config.ts';
 
