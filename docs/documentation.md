@@ -43,7 +43,7 @@ The [`.devcontainer.json`](../.devcontainer.json) file:
             "version": "24"
         }
     },
-    "postCreateCommand": "npm install && echo \"IP_HASH_SALT=\\\"$IP_HASH_SALT\\\"\" > .dev.vars && npm run types",
+    "postCreateCommand": "npm install && echo \"IP_HASH_SALT=\\\"$IP_HASH_SALT\\\"\" > .dev.vars && npm run cf:types",
     "remoteUser": "vscode"
 }
 ```
@@ -56,7 +56,7 @@ defines the Codespace development environment:
 | **Node.js**                | Version `24`                                                         |
 | **Cloudflare Wrangler**    | Installed locally through npm dependencies                           |
 | **Environment variables**  | Populated from the Codespaces environment and written to `.dev.vars` |
-| **TypeScript definitions** | Generated with `wrangler types` through `npm run types`              |
+| **TypeScript definitions** | Generated with `wrangler types` through `npm run cf:types`           |
 | **Remote user**            | `vscode`                                                             |
 
 The `postCreateCommand` automatically performs the required setup when the Codespace is created.
@@ -70,7 +70,7 @@ Wrangler is installed locally through npm dependencies to ensure a reproducible 
 Once the Codespace has finished initializing, authenticate Wrangler with your Cloudflare account:
 
 ```bash
-npm run login
+npm run cf:login
 ```
 
 ## Configuration setup
@@ -187,12 +187,12 @@ Once your Codespace is ready and your Cloudflare account is authenticated, you'r
 
 ### 1. TypeScript types
 
-The Dev Container automatically runs `npm run types` when the Codespace is created. This executes Wrangler's type generation command and creates the TypeScript definitions required by the Worker in `worker-configuration.d.ts`.
+The Dev Container automatically runs `npm run cf:types` when the Codespace is created. This executes Wrangler's type generation command and creates the TypeScript definitions required by the Worker in `worker-configuration.d.ts`.
 
 If you change your Wrangler configuration, regenerate the definitions manually with:
 
 ```bash
-npm run types
+npm run cf:types
 ```
 
 > Ensure [`wrangler.jsonc`](../wrangler.jsonc) is properly configured before regenerating the types.
@@ -261,7 +261,7 @@ The generated definitions are automatically picked up by TypeScript through the 
 **Start local development:**
 
 ```bash
-npm run dev
+npm run cf:dev
 ```
 
 **Format code:**
@@ -269,7 +269,7 @@ npm run dev
 Run Prettier to automatically format the codebase:
 
 ```bash
-npm run format
+npm run fmt
 ```
 
 **Deploy to Cloudflare Workers:**
@@ -277,7 +277,7 @@ npm run format
 > Make sure your [Cloudflare Workers Secrets](https://developers.cloudflare.com/workers/configuration/secrets/#secrets-on-deployed-workers) (for deployed Workers) have been configured before deploying, see [environment variables](#environment-variables).
 
 ```bash
-npm run deploy
+npm run cf:deploy
 ```
 
 If the Worker is configured to use a `workers.dev` subdomain, Wrangler will display the deployed URL.
