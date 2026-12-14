@@ -4,7 +4,7 @@ export async function checkTimeRateLimit(hashedIp: string, limitSeconds: number)
     try {
         const cache = (caches as any)?.default;
 
-        if (!cache) return true;
+        if (!cache) return false;
 
         const cacheKey = `https://ratelimit.local/${hashedIp}`;
 
