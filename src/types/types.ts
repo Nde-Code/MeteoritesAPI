@@ -42,7 +42,7 @@ export interface HealthCheckResult {
     message: string;
 }
 
-export interface Filters {
+export interface SearchFilters {
     recclass: string | null;
 
     fall: string | null;
@@ -59,9 +59,9 @@ export interface Filters {
 
     maxMass: number | null;
 
-    centerLat: number | null;
+    centerLatitude: number | null;
 
-    centerLon: number | null;
+    centerLongitude: number | null;
 
     radius: number | null;
 

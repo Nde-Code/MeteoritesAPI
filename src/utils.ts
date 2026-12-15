@@ -1,6 +1,6 @@
 import type { StaticConfig, RuntimeConfig } from '../src/types/types.ts';
 
-import { checkTimeRateLimit, hashIP } from '../src/rate.ts';
+import { checkBurstRateLimit, hashIpAddress } from '../src/rate.ts';
 
 export function createJsonResponse(body: object, status = 200, headers: HeadersInit = {}): Response {
     return new Response(JSON.stringify(body), {
@@ -16,45 +16,45 @@ export function createJsonResponse(body: object, status = 200, headers: HeadersI
     });
 }
 
-export function normalizeString(str: string): string {
-    return str
+export function normalizeSearchText(value: string): string {
+    return value
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase();
 }
 
-export function isConfigValidWithMinValues(
+export function hasValidConfigMinimums(
     config: StaticConfig,
-    rules: Partial<Record<keyof StaticConfig, number>>
+    minimumValues: Partial<Record<keyof StaticConfig, number>>
 ): boolean {
-    for (const key in rules) {
+    for (const key in minimumValues) {
         const typedKey = key as keyof StaticConfig;
 
-        const minValue = rules[typedKey];
+        const minimumValue = minimumValues[typedKey];
 
-        const value = config[typedKey];
+        const actualValue = config[typedKey];
 
-        if (minValue !== undefined && (value === undefined || value < minValue)) return false;
+        if (minimumValue !== undefined && (actualValue === undefined || actualValue < minimumValue)) return false;
     }
 
     return true;
 }
 
-export async function applyRateLimit(req: Request, currentConfig: RuntimeConfig): Promise<Response | null> {
+export async function applyRateLimit(req: Request, runtimeConfig: RuntimeConfig): Promise<Response | null> {
     const ip: string = req.headers.get('cf-connecting-ip') ?? 'unknown';
 
-    const hashedIP: string = await hashIP(ip, currentConfig.IP_HASH_SALT);
+    const hashedIpAddress: string = await hashIpAddress(ip, runtimeConfig.IP_HASH_SALT);
 
-    if (!(await checkTimeRateLimit(hashedIP, currentConfig.RATE_LIMIT_INTERVAL_S)))
+    if (!(await checkBurstRateLimit(hashedIpAddress, runtimeConfig.RATE_LIMIT_INTERVAL_S)))
         return createJsonResponse(
-            { warning: `Rate limit exceeded: only 1 request per ${currentConfig.RATE_LIMIT_INTERVAL_S}s allowed.` },
+            { warning: `Rate limit exceeded: only 1 request per ${runtimeConfig.RATE_LIMIT_INTERVAL_S}s allowed.` },
             429
         );
 
     return null;
 }
 
-export function printLogLine(level: 'INFO' | 'WARN' | 'ERROR', text: string): void {
+export function logMessage(level: 'INFO' | 'WARN' | 'ERROR', text: string): void {
     const MAX_LOG_LENGTH: number = 2000;
 
     const output: string = text.length <= MAX_LOG_LENGTH ? text : `${text.substring(0, MAX_LOG_LENGTH)} [...]`;
@@ -62,12 +62,12 @@ export function printLogLine(level: 'INFO' | 'WARN' | 'ERROR', text: string): vo
     console.log(`[${level}] ${output}`);
 }
 
-export function isPositiveInteger(n: number): boolean {
-    return Number.isInteger(n) && n > 0;
+export function isPositiveInteger(value: number): boolean {
+    return Number.isInteger(value) && value > 0;
 }
 
-export function sortDistribution(countMap: Record<string, number>, field: 'year' | 'recclass'): Record<string, number> {
-    const entries = Object.entries(countMap);
+export function sortDistribution(counts: Record<string, number>, field: 'year' | 'recclass'): Record<string, number> {
+    const entries = Object.entries(counts);
 
     if (field === 'year') entries.sort((a, b) => Number(a[0]) - Number(b[0]));
     else entries.sort((a, b) => b[1] - a[1]);
@@ -75,28 +75,28 @@ export function sortDistribution(countMap: Record<string, number>, field: 'year'
     return Object.fromEntries(entries);
 }
 
-export function getTrimmedParam(param: string | null | undefined): string | null {
-    const MAX_PARAM_LENGTH: number = 256;
+export function getTrimmedQueryParameter(parameter: string | null | undefined): string | null {
+    const MAX_PARAMETER_LENGTH: number = 256;
 
-    if (typeof param !== 'string') return null;
+    if (typeof parameter !== 'string') return null;
 
-    if (param.length > MAX_PARAM_LENGTH + 100) return null;
+    if (parameter.length > MAX_PARAMETER_LENGTH + 100) return null;
 
-    const trimmed: string = param.trim();
+    const trimmedValue: string = parameter.trim();
 
-    if (trimmed.length === 0 || trimmed.length > MAX_PARAM_LENGTH) return null;
+    if (trimmedValue.length === 0 || trimmedValue.length > MAX_PARAMETER_LENGTH) return null;
 
-    return trimmed;
+    return trimmedValue;
 }
 
-export function toNumber(value: string | null | undefined): number | null {
+export function parseOptionalNumber(value: string | null | undefined): number | null {
     if (typeof value !== 'string') return null;
 
-    const trimmed: string = value.trim();
+    const trimmedValue: string = value.trim();
 
-    if (trimmed.length === 0) return null;
+    if (trimmedValue.length === 0) return null;
 
-    const n: number = Number(trimmed);
+    const parsedNumber: number = Number(trimmedValue);
 
-    return isNaN(n) ? null : n;
+    return isNaN(parsedNumber) ? null : parsedNumber;
 }

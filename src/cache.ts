@@ -1,39 +1,39 @@
 import rawData from '../data/meteorites_small.json';
 
-import { normalizeString, sortDistribution } from './utils.ts';
+import { normalizeSearchText, sortDistribution } from './utils.ts';
 
-import type { Meteorite, Meteorites, MeteoritesRaw, MeteoritesDBFormat } from '../src/types/meteorites.types.ts';
+import type { Meteorite, MeteoriteList, MeteoriteRawList, MeteoriteRecordMap } from '../src/types/meteorites.types.ts';
 
-type MeteoritesRoot = { meteorites: MeteoritesDBFormat };
+type MeteoritesDataset = { meteorites: MeteoriteRecordMap };
 
-export let cachedMeteoritesCleaned: Meteorites = [];
+export let cachedMeteorites: MeteoriteList = [];
 
-export let cachedShuffledMeteorites: Meteorites = [];
+export let cachedShuffledMeteorites: MeteoriteList = [];
 
-export let cachedStatsResult: unknown = null;
+export let cachedStats: unknown = null;
 
-export const meteoritesByID: Map<string, Meteorite> = new Map<string, Meteorite>();
+export const meteoritesById: Map<string, Meteorite> = new Map<string, Meteorite>();
 
 export const meteoritesByName: Map<string, Meteorite> = new Map<string, Meteorite>();
 
-const safeParse = (v: string | undefined, parser: typeof parseInt | typeof parseFloat) => {
-    if (!v || v.trim() === '') return null;
+const parseOptionalNumber = (value: string | undefined, parser: typeof parseInt | typeof parseFloat) => {
+    if (!value || value.trim() === '') return null;
 
-    const n = parser(v);
+    const parsedNumber = parser(value);
 
-    return isNaN(n) ? null : n;
+    return isNaN(parsedNumber) ? null : parsedNumber;
 };
 
 function initializeData() {
-    const rootData: MeteoritesRoot = rawData as MeteoritesRoot;
+    const rawDataset: MeteoritesDataset = rawData as MeteoritesDataset;
 
-    const initialRawData: MeteoritesRaw = Object.values(rootData.meteorites);
+    const rawMeteorites: MeteoriteRawList = Object.values(rawDataset.meteorites);
 
-    const cleaned: Meteorites = [];
+    const cleanedMeteorites: MeteoriteList = [];
 
-    const yearsDist: Record<string, number> = {};
+    const yearDistribution: Record<string, number> = {};
 
-    const classesDist: Record<string, number> = {};
+    const recclassDistribution: Record<string, number> = {};
 
     let minYear = Infinity,
         maxYear = -Infinity;
@@ -42,35 +42,35 @@ function initializeData() {
         maxMass = -Infinity;
 
     let totalMass = 0,
-        countMass = 0,
+        validMassCount = 0,
         geolocatedCount = 0;
 
-    let countFell = 0,
-        countFound = 0;
+    let fellCount = 0,
+        foundCount = 0;
 
-    for (const m of initialRawData) {
-        const year = safeParse(m.year, parseInt);
+    for (const meteorite of rawMeteorites) {
+        const year = parseOptionalNumber(meteorite.year, parseInt);
 
-        const mass = safeParse(m.mass, parseFloat);
+        const mass = parseOptionalNumber(meteorite.mass, parseFloat);
 
-        const lat = safeParse(m.latitude, parseFloat);
+        const latitude = parseOptionalNumber(meteorite.latitude, parseFloat);
 
-        const lon = safeParse(m.longitude, parseFloat);
+        const longitude = parseOptionalNumber(meteorite.longitude, parseFloat);
 
-        const meteorite: Meteorite = { ...m, year, mass, latitude: lat, longitude: lon };
+        const cleanedMeteorite: Meteorite = { ...meteorite, year, mass, latitude, longitude };
 
-        cleaned.push(meteorite);
+        cleanedMeteorites.push(cleanedMeteorite);
 
-        if (m.id) meteoritesByID.set(m.id, meteorite);
+        if (meteorite.id) meteoritesById.set(meteorite.id, cleanedMeteorite);
 
-        if (m.name) meteoritesByName.set(normalizeString(m.name), meteorite);
+        if (meteorite.name) meteoritesByName.set(normalizeSearchText(meteorite.name), cleanedMeteorite);
 
         if (year !== null) {
             if (year < minYear) minYear = year;
 
             if (year > maxYear) maxYear = year;
 
-            yearsDist[year] = (yearsDist[year] || 0) + 1;
+            yearDistribution[year] = (yearDistribution[year] || 0) + 1;
         }
 
         if (mass !== null && mass > 0) {
@@ -80,37 +80,37 @@ function initializeData() {
 
             totalMass += mass;
 
-            countMass++;
+            validMassCount++;
         }
 
-        if (m.recclass) {
-            const rc = m.recclass.trim();
+        if (meteorite.recclass) {
+            const recclass = meteorite.recclass.trim();
 
-            classesDist[rc] = (classesDist[rc] || 0) + 1;
+            recclassDistribution[recclass] = (recclassDistribution[recclass] || 0) + 1;
         }
 
-        const fall = m.fall?.toLowerCase();
+        const fall = meteorite.fall?.toLowerCase();
 
-        if (fall === 'fell') countFell++;
-        else if (fall === 'found') countFound++;
+        if (fall === 'fell') fellCount++;
+        else if (fall === 'found') foundCount++;
 
-        if (lat !== null && lon !== null) geolocatedCount++;
+        if (latitude !== null && longitude !== null) geolocatedCount++;
     }
 
-    cachedMeteoritesCleaned = cleaned;
+    cachedMeteorites = cleanedMeteorites;
 
-    const shuffled = [...cleaned];
+    const shuffledMeteorites = [...cleanedMeteorites];
 
-    for (let i = shuffled.length - 1; i > 0; i--) {
+    for (let i = shuffledMeteorites.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
 
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        [shuffledMeteorites[i], shuffledMeteorites[j]] = [shuffledMeteorites[j], shuffledMeteorites[i]];
     }
 
-    cachedShuffledMeteorites = shuffled;
+    cachedShuffledMeteorites = shuffledMeteorites;
 
-    cachedStatsResult = {
-        meteorites_count: cleaned.length,
+    cachedStats = {
+        meteorites_count: cleanedMeteorites.length,
 
         min_year: minYear === Infinity ? null : minYear.toString(),
 
@@ -120,23 +120,22 @@ function initializeData() {
 
         max_mass_g: maxMass === -Infinity ? null : maxMass,
 
-        avg_mass_g: countMass > 0 ? parseFloat((totalMass / countMass).toFixed(2)) : null,
+        avg_mass_g: validMassCount > 0 ? parseFloat((totalMass / validMassCount).toFixed(2)) : null,
 
-        years: Object.keys(yearsDist).sort((a, b) => Number(a) - Number(b)),
+        years: Object.keys(yearDistribution).sort((a, b) => Number(a) - Number(b)),
 
-        years_distribution: sortDistribution(yearsDist, 'year'),
+        years_distribution: sortDistribution(yearDistribution, 'year'),
 
-        recclasses: Object.keys(classesDist).sort(),
+        recclasses: Object.keys(recclassDistribution).sort(),
 
-        recclasses_distribution: sortDistribution(classesDist, 'recclass'),
+        recclasses_distribution: sortDistribution(recclassDistribution, 'recclass'),
 
         geolocated_count: geolocatedCount,
 
-        fall_counts: { fell: countFell, found: countFound }
+        fall_counts: { fell: fellCount, found: foundCount }
     };
 }
 
 initializeData();
 
-export const isCacheReady: boolean =
-    cachedMeteoritesCleaned.length > 0 && meteoritesByID.size > 0 && cachedStatsResult !== null;
+export const isCacheReady: boolean = cachedMeteorites.length > 0 && meteoritesById.size > 0 && cachedStats !== null;

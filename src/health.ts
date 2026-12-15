@@ -1,8 +1,8 @@
 import {
-    cachedMeteoritesCleaned,
+    cachedMeteorites,
     cachedShuffledMeteorites,
-    cachedStatsResult,
-    meteoritesByID,
+    cachedStats,
+    meteoritesById,
     meteoritesByName,
     isCacheReady
 } from './cache.ts';
@@ -15,13 +15,13 @@ export async function handleHealthCheck(): Promise<Response> {
     const checks = {
         cache_ready: isCacheReady,
 
-        meteorites_count: cachedMeteoritesCleaned.length,
+        meteorites_count: cachedMeteorites.length,
 
         shuffled_meteorites_count: cachedShuffledMeteorites.length,
 
-        stats_available: cachedStatsResult !== null,
+        stats_available: cachedStats !== null,
 
-        by_id_index_size: meteoritesByID.size,
+        by_id_index_size: meteoritesById.size,
 
         by_name_index_size: meteoritesByName.size
     };
@@ -34,7 +34,7 @@ export async function handleHealthCheck(): Promise<Response> {
         checks.by_id_index_size > 0 &&
         checks.by_name_index_size > 0;
 
-    const result: HealthCheckResult = {
+    const healthResult: HealthCheckResult = {
         status: allHealthy === true ? 'healthy' : 'unhealthy',
 
         timestamp: new Date().toISOString(),
@@ -46,5 +46,5 @@ export async function handleHealthCheck(): Promise<Response> {
 
     const statusCode: 200 | 503 = allHealthy === true ? 200 : 503;
 
-    return createJsonResponse(result, statusCode);
+    return createJsonResponse(healthResult, statusCode);
 }

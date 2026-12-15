@@ -16,7 +16,7 @@ export interface Meteorite {
     fall: string;
 }
 
-export type Meteorites = Meteorite[];
+export type MeteoriteList = Meteorite[];
 
 export interface MeteoriteRaw {
     id: string;
@@ -36,6 +36,6 @@ export interface MeteoriteRaw {
     longitude: string;
 }
 
-export type MeteoritesRaw = MeteoriteRaw[];
+export type MeteoriteRawList = MeteoriteRaw[];
 
-export type MeteoritesDBFormat = Record<string, MeteoriteRaw>;
+export type MeteoriteRecordMap = Record<string, MeteoriteRaw>;

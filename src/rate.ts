@@ -1,40 +1,44 @@
-import { printLogLine } from './utils.ts';
+import { logMessage } from './utils.ts';
 
-export async function checkTimeRateLimit(hashedIp: string, limitSeconds: number): Promise<boolean> {
+export async function checkBurstRateLimit(hashedIpAddress: string, intervalSeconds: number): Promise<boolean> {
     try {
-        const cache = (caches as any)?.default;
+        const rateLimitCache = (caches as any)?.default;
 
-        if (!cache) return false;
+        if (!rateLimitCache) return false;
 
-        const cacheKey = `https://ratelimit.local/${hashedIp}`;
+        const cacheKey = `https://ratelimit.local/${hashedIpAddress}`;
 
-        const hit = await cache.match(cacheKey);
+        const cachedResponse = await rateLimitCache.match(cacheKey);
 
-        if (hit) return false;
+        if (cachedResponse) return false;
 
-        await cache.put(
+        await rateLimitCache.put(
             cacheKey,
             new Response('1', {
-                headers: { 'Cache-Control': `max-age=${limitSeconds}` }
+                headers: { 'Cache-Control': `max-age=${intervalSeconds}` }
             })
         );
 
         return true;
-    } catch (_err) {
-        printLogLine('ERROR', 'Cloudflare Cache API failure.');
+    } catch (error) {
+        logMessage('ERROR', 'Cloudflare Cache API failure.');
 
         return false;
     }
 }
 
-export async function hashIP(ip: string, secret: string): Promise<string> {
+export async function hashIpAddress(ip: string, secret: string): Promise<string> {
     const encoder: TextEncoder = new TextEncoder();
 
-    const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
-        'sign'
-    ]);
+    const cryptoKey = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(secret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+    );
 
-    const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(ip));
+    const signatureBytes = await crypto.subtle.sign('HMAC', cryptoKey, encoder.encode(ip));
 
-    return Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    return Array.from(new Uint8Array(signatureBytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
