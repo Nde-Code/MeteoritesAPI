@@ -36,7 +36,8 @@ jobs:
       - name: Check formatting with Prettier
         run: npm run fmt:check
 
-  type-check:
+  typecheck:
+    name: Type check (TypeScript)
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
@@ -61,8 +62,8 @@ jobs:
       - name: Check TypeScript types
         run: npm run ts:check
 
-  integration-test:
-    name: Integration tests (Vitest)
+  integration-tests:
+    name: Integration tests
     if: github.event_name != 'schedule' || github.event.schedule == '42 3 22 * *'
     runs-on: ubuntu-latest
 
@@ -81,11 +82,14 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Create test environment variables
+        run: echo "IP_HASH_SALT=$(openssl rand -hex 32)" > .dev.vars
+
       - name: Run Vitest integration tests
         run: npm run test:integration
 
-  unit-test:
-    name: Unit tests (Vitest)
+  unit-tests:
+    name: Unit tests
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
 
@@ -107,7 +111,8 @@ jobs:
       - name: Run Vitest unit tests
         run: npm run test:unit
 
-  dataset-diff-check:
+  dataset-check:
+    name: Dataset integrity check
     if: github.event_name != 'schedule' || github.event.schedule == '13 1 14 * *'
     runs-on: ubuntu-latest
 
