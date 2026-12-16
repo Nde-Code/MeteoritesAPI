@@ -129,9 +129,8 @@ jobs:
 
       - name: Check meteorites dataset differences
         run: |
-          curl -fsSL "${{ vars.GIST_COMPARE_SCRIPT }}" -o meteorites-diff.py
-          python meteorites-diff.py \
+          python scripts/meteorites-diff.py \
             --local-file "data/meteorites.csv" \
             --remote-file "${{ vars.METEORITES_REMOTE_CSV }}" \
-            --timeout 40 \
-            --retries 3
+            --timeout 45 \
+            --retries 5

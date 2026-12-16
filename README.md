@@ -415,14 +415,14 @@ The API is optimized for performance with limited resources. Choose datasets bas
 **Medium dataset**, generated via:
 
 ```bash
-python compiler.py --input "data/meteorites.csv" --output "data/meteorites_medium.json" \
+python scripts/compiler.py --input "data/meteorites.csv" --output "data/meteorites_medium.json" \
   --grid 0.00085 --limit 15000 --clean-up --minify
 ```
 
 **Small dataset**, generated via:
 
 ```bash
-python compiler.py --input "data/meteorites.csv" --output "data/meteorites_small.json" \
+python scripts/compiler.py --input "data/meteorites.csv" --output "data/meteorites_small.json" \
   --grid 0.014 --limit 8500 --clean-up --minify
 ```
 
@@ -444,10 +444,10 @@ Requires **Python 3.10+** (no external dependencies).
 
 **Usage:**
 
-Navigate to the directory containing [`compiler.py`](compiler.py) and run:
+Navigate to the directory containing [`scripts/compiler.py`](scripts/compiler.py) and run:
 
 ```bash
-python compiler.py \
+python scripts/compiler.py \
     --input "data/meteorites.csv" \
     --output "data/my_db.json" \
     --clean-up \
@@ -457,7 +457,7 @@ python compiler.py \
 For help:
 
 ```bash
-python compiler.py --help
+python scripts/compiler.py --help
 ```
 
 > **Note:** the `--grid` option creates visually optimized datasets (one meteorite per cell) but loses the original statistical distribution.
