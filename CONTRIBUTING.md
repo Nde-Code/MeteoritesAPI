@@ -52,15 +52,27 @@ Comments should only be added when a particular implementation detail or decisio
 
 The project uses npm scripts to provide the following commands:
 
-| Command             | Description                                         |
-| ------------------- | --------------------------------------------------- |
-| `npm run cf:dev`    | Start the local development server using Wrangler.  |
-| `npm run cf:deploy` | Deploy the Worker.                                  |
-| `npm run cf:types`  | Generate Cloudflare Workers TypeScript definitions. |
-| `npm run cf:login`  | Authenticate with Cloudflare through Wrangler.      |
-| `npm run ts:check`  | Check TypeScript types without generating output.   |
-| `npm run fmt`       | Format project files using Prettier.                |
-| `npm run fmt:check` | Check formatting without modifying files.           |
+| Command                          | Description                                         |
+| -------------------------------- | --------------------------------------------------- |
+| `npm run cf:dev`                 | Start the local development server using Wrangler.  |
+| `npm run cf:deploy`              | Deploy the Worker.                                  |
+| `npm run cf:types`               | Generate Cloudflare Workers TypeScript definitions. |
+| `npm run cf:login`               | Authenticate with Cloudflare through Wrangler.      |
+| `npm run ts:check`               | Check TypeScript types without generating output.   |
+| `npm run fmt`                    | Format project files using Prettier.                |
+| `npm run fmt:check`              | Check formatting without modifying files.           |
+| `npm run test:unit`              | Run the unit test suite once.                       |
+| `npm run test:unit:coverage`     | Run unit tests and generate the coverage report.    |
+| `npm run test:integration`       | Run integration tests against the Worker.           |
+| `npm run test`                   | Run both unit and integration suites in sequence.   |
+| `npm run test:watch:unit`        | Run unit tests in watch mode.                       |
+| `npm run test:watch:integration` | Run integration tests in watch mode.                |
+
+## Testing
+
+Unit tests belong in `tests/unit/` and should isolate source functions with mocks where external dependencies are involved. Integration tests belong in `tests/integration/` and use the Cloudflare Vitest plugin to execute the actual Worker.
+
+Run the complete suite with `npm test`. Run `npm run test:unit` or `npm run test:integration` to execute one suite individually. Coverage is generated with `npm run test:unit:coverage`; reports are written to `coverage/`.
 
 ## Commit messages
 
@@ -85,30 +97,7 @@ Automated checks are an important part of the review process. Contributions must
 
 ## Integration testing
 
-In addition to the automated checks, MeteoritesAPI uses a dedicated integration test suite: [https://gist.github.com/Nde-Code/70a3f7744207177b0f2e065dfbcbfe0f](https://gist.github.com/Nde-Code/70a3f7744207177b0f2e065dfbcbfe0f).
-
-The script tests the actual behavior of a deployed Worker, including its endpoints, response payloads, parameter validation, boundary conditions, and rate limiting.
-
-Contributors are expected to read and understand this script and run it against their own revision before submitting a pull request.
-
-Use your own deployed instance for testing rather than relying on the public API instance.
-
-The integration test suite is also automatically executed by GitHub Actions on every pull request. This means that the proposed changes are tested without requiring a separate development branch.
-
-If your changes only affect existing functionality already covered by the test suite, simply indicate in your pull request that the integration tests have been executed successfully.
-
-If you introduce new functionality or modify behavior that is not covered by the existing tests, you must also provide precise instructions for updating the integration test script.
-
-These instructions must include:
-
-- The exact code to add or modify.
-- The exact location where the changes should be made.
-- The necessary test cases and expected results.
-- Code formatted consistently with the existing script.
-
-The instructions must be detailed enough to allow the test suite to be updated without requiring additional explanations or guesswork.
-
-The script is maintained separately from the repository to keep the project lightweight. Its external location does not make it any less important to the testing process.
+The integration suite is maintained in `tests/integration/` and uses the Cloudflare Vitest plugin to execute the real Worker. Run `npm run test:integration` locally before submitting a pull request. New endpoint behavior should be covered in endpoint-specific test files, including validation, status codes, payload structure, boundaries, and rate limiting where applicable.
 
 ## Dataset contributions
 
