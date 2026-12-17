@@ -70,9 +70,16 @@ The project uses npm scripts to provide the following commands:
 
 ## Testing
 
-Unit tests belong in `tests/unit/` and should isolate source functions with mocks where external dependencies are involved. Integration tests belong in `tests/integration/` and use the Cloudflare Vitest plugin to execute the actual Worker.
+The project maintains two separate test suites:
 
-Run the complete suite with `npm test`. Run `npm run test:unit` or `npm run test:integration` to execute one suite individually. Coverage is generated with `npm run test:unit:coverage`; reports are written to `coverage/`.
+- **Unit tests:** Located in `tests/unit/`, these tests isolate individual source functions and use mocks where external dependencies are involved.
+- **Integration tests:** Located in `tests/integration/`, these tests use the Cloudflare Vitest plugin to execute the actual Worker.
+
+Run the complete test suite with `npm test`.
+
+You can also execute each suite individually using `npm run test:unit` or `npm run test:integration`.
+
+Unit test coverage can be generated with `npm run test:unit:coverage`. Reports are written to `coverage/`.
 
 ## Commit messages
 
@@ -82,22 +89,45 @@ Please use this convention for all commit messages to keep the project history c
 
 ## Continuous integration
 
-Every submitted pull request is automatically checked through the project's GitHub Actions workflows.
+The project uses GitHub Actions to automatically validate changes and maintain the integrity of the codebase.
 
-The pipeline includes the following checks:
+The CI workflow is triggered by:
 
-- **type-check:** Uses TypeScript (`tsc --noEmit`) to verify that the code is correctly typed and does not contain TypeScript errors.
-- **format-check:** Uses Prettier to verify that the submitted code follows the project's formatting rules.
-- **Integration tests:** Runs the dedicated integration test suite against the proposed changes.
-- **Dataset validation:** The `dataset-diff-check` job compares the repository's meteorite CSV dataset with the corresponding dataset currently available from NASA.
+- Pushes to the `main` branch.
+- Pull requests.
+- Manual executions through GitHub Actions (`workflow_dispatch`).
+- Two scheduled monthly executions.
 
-These checks are automatically triggered on every pull request. There is no separate `dev` branch requirement.
+The pipeline consists of the following jobs:
+
+- **Format check (Prettier):** Installs npm dependencies and runs `npm run fmt:check` to verify that the code follows the project's formatting rules.
+- **Type check (TypeScript):** Generates Cloudflare Workers TypeScript definitions using `npm run cf:types`, then runs `npm run ts:check` to verify that the code is correctly typed.
+- **Integration tests:** Creates a temporary `.dev.vars` file with a randomly generated `IP_HASH_SALT` and runs `npm run test:integration` against the Worker.
+- **Unit tests:** Runs `npm run test:unit` to validate individual functions independently of the Worker integration environment.
+- **Dataset integrity check:** Runs `scripts/meteorites-diff.py` to compare the repository's meteorite CSV dataset with the remote dataset configured through the `METEORITES_REMOTE_CSV` GitHub Actions variable.
+
+Scheduled executions are distributed as follows:
+
+| Schedule                        | Execution               | Purpose                                                             |
+| ------------------------------- | ----------------------- | ------------------------------------------------------------------- |
+| 22nd of each month at 03:42 UTC | Integration tests       | Periodically validate the Worker integration environment.           |
+| 14th of each month at 01:13 UTC | Dataset integrity check | Detect differences between the local and remote meteorite datasets. |
+
+Formatting and TypeScript checks run on pushes, pull requests, and manual executions. Unit tests run on these same events but are excluded from scheduled executions.
+
+Integration tests also run during the first scheduled execution, while dataset validation runs during the second one.
+
+All checks are automatically triggered on every pull request. There is no separate `dev` branch requirement.
 
 Automated checks are an important part of the review process. Contributions must not introduce unexplained failures or bypass existing validation mechanisms.
 
 ## Integration testing
 
-The integration suite is maintained in `tests/integration/` and uses the Cloudflare Vitest plugin to execute the real Worker. Run `npm run test:integration` locally before submitting a pull request. New endpoint behavior should be covered in endpoint-specific test files, including validation, status codes, payload structure, boundaries, and rate limiting where applicable.
+The integration suite is maintained in `tests/integration/` and uses the Cloudflare Vitest plugin to execute the real Worker.
+
+Run `npm run test:integration` locally before submitting a pull request.
+
+New endpoint behavior should be covered in endpoint-specific test files, including validation, status codes, payload structure, boundaries, and rate limiting where applicable.
 
 ## Dataset contributions
 
@@ -109,7 +139,7 @@ The source CSV file is located in the [`data/`](data/) directory and is used to 
 
 **If you notice missing records, incorrect information, or have suggestions for additions to the dataset, please open a GitHub Issue rather than submitting a pull request directly.**
 
-This is particularly important because the project includes a dedicated `dataset-diff-check` job that runs automatically on every pull request.
+This is particularly important because the project includes a dedicated `dataset-check` job that runs automatically on every pull request.
 
 The check compares the repository's local CSV dataset against the version currently available from NASA. Any differences can cause the job to fail.
 
@@ -140,6 +170,7 @@ Before submitting your pull request, please make sure that:
 - Your changes follow the project's existing conventions.
 - TypeScript checks pass successfully.
 - Prettier formatting checks pass successfully.
+- The unit test suite has been executed successfully.
 - The integration test suite has been executed against your revision.
 - Any new functionality not covered by the integration tests is properly documented with precise instructions for updating the test script.
 - You have not modified the meteorite CSV dataset without prior coordination.
