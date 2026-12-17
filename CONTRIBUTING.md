@@ -38,7 +38,7 @@ Please make sure that:
 
 Avoid introducing additional dependencies, abstractions, or architectural changes unless they are genuinely necessary.
 
-The project uses TypeScript for type checking and Prettier for code formatting. There is no need to introduce additional tools or configuration without a clear reason.
+The project uses TypeScript for type checking, Vitest for testing and code coverage, Prettier for code formatting, and the Cloudflare Vitest plugin for testing in the Cloudflare Workers runtime. Wrangler is used for Cloudflare Workers development and deployment. There is no need to introduce additional tools or configuration without a clear reason.
 
 ### Comments
 
@@ -121,14 +121,6 @@ All checks are automatically triggered on every pull request. There is no separa
 
 Automated checks are an important part of the review process. Contributions must not introduce unexplained failures or bypass existing validation mechanisms.
 
-## Integration testing
-
-The integration suite is maintained in `tests/integration/` and uses the Cloudflare Vitest plugin to execute the real Worker.
-
-Run `npm run test:integration` locally before submitting a pull request.
-
-New endpoint behavior should be covered in endpoint-specific test files, including validation, status codes, payload structure, boundaries, and rate limiting where applicable.
-
 ## Dataset contributions
 
 MeteoritesAPI aims to keep its meteorite dataset up to date with the data published by NASA.
@@ -172,7 +164,6 @@ Before submitting your pull request, please make sure that:
 - Prettier formatting checks pass successfully.
 - The unit test suite has been executed successfully.
 - The integration test suite has been executed against your revision.
-- Any new functionality not covered by the integration tests is properly documented with precise instructions for updating the test script.
 - You have not modified the meteorite CSV dataset without prior coordination.
 - Your pull request clearly explains the purpose and implementation of your changes.
 
