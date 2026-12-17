@@ -192,17 +192,17 @@ Get a random set of meteorites.
 | --------- | ------ | --------------------------------------------------------------------------------------------------- |
 | `count`   | number | Number of meteorites (default: `DEFAULT_RANDOM_NUMBER_OF_METEORITES`, max: `MAX_RANDOM_METEORITES`) |
 
-> **Note:** invalid `count` returns the default number.
+> **Note:** a missing or non-numeric `count` uses the default. A numeric value outside the allowed range returns `400`.
 
 **Response codes:**
 
-| Code  | Description               |
-| ----- | ------------------------- |
-| `200` | Success                   |
-| `400` | Invalid `count` parameter |
-| `429` | Rate limit exceeded       |
-| `500` | Server error              |
-| `503` | Service unavailable       |
+| Code  | Description                                                   |
+| ----- | ------------------------------------------------------------- |
+| `200` | Success                                                       |
+| `400` | `count` is zero, negative, or exceeds `MAX_RANDOM_METEORITES` |
+| `429` | Rate limit exceeded                                           |
+| `500` | Server error                                                  |
+| `503` | Service unavailable                                           |
 
 **Example request:**
 

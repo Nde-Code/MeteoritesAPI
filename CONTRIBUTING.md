@@ -102,7 +102,7 @@ The pipeline consists of the following jobs:
 
 - **Format check (Prettier):** Installs npm dependencies and runs `npm run fmt:check` to verify that the code follows the project's formatting rules.
 - **Type check (TypeScript):** Generates Cloudflare Workers TypeScript definitions using `npm run cf:types`, then runs `npm run ts:check` to verify that the code is correctly typed.
-- **Integration tests:** Creates a temporary `.dev.vars` file with a randomly generated `IP_HASH_SALT` and runs `npm run test:integration` against the Worker.
+- **Integration tests:** Creates a temporary `.dev.vars` file with a randomly generated `IP_HASH_SALT` and runs `npm run test:integration` with the Cloudflare Vitest plugin.
 - **Unit tests:** Runs `npm run test:unit` to validate individual functions independently of the Worker integration environment.
 - **Dataset integrity check:** Runs `scripts/meteorites-diff.py` to compare the repository's meteorite CSV dataset with the remote dataset configured through the `METEORITES_REMOTE_CSV` GitHub Actions variable.
 
@@ -131,9 +131,7 @@ The source CSV file is located in the [`data/`](data/) directory and is used to 
 
 **If you notice missing records, incorrect information, or have suggestions for additions to the dataset, please open a GitHub Issue rather than submitting a pull request directly.**
 
-This is particularly important because the project includes a dedicated `dataset-check` job that runs automatically on every pull request.
-
-The check compares the repository's local CSV dataset against the version currently available from NASA. Any differences can cause the job to fail.
+This is particularly important because the `dataset-check` job runs on pull requests and on its monthly schedule. It compares the repository's local CSV dataset against the remote CSV configured in GitHub Actions; any differences can cause the job to fail.
 
 Consequently, directly modifying the CSV file or adding records without coordinating the update beforehand can break the existing validation pipeline.
 
