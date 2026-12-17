@@ -7,7 +7,7 @@ import {
     isCacheReady
 } from './src/cache.ts';
 
-import type { Env, StaticConfig, RuntimeConfig, SearchFilters } from './src/types/types.ts';
+import type { StaticConfig, RuntimeConfig, SearchFilters } from './src/types/types.ts';
 
 import type { Meteorite, MeteoriteList } from './src/types/meteorites.types.ts';
 

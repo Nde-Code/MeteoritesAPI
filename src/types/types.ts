@@ -1,7 +1,3 @@
-export interface Env {
-    IP_HASH_SALT: string;
-}
-
 export interface StaticConfig {
     RATE_LIMIT_INTERVAL_S: number;
 
