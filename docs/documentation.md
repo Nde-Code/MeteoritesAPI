@@ -99,13 +99,13 @@ Review the [`wrangler.jsonc`](../wrangler.jsonc) file, which contains the comple
 
 ### Core configuration fields
 
-| Field                | Purpose                                                                                                                                                                                                                                                                                 |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`               | Defines the **Worker project name**. This determines your public URL (e.g., `https://project-name.your-subdomain.workers.dev`).                                                                                                                                                         |
-| `main`               | Specifies the **entry point** of your Worker script. This file exports your main fetch handler.                                                                                                                                                                                         |
-| `compatibility_date` | Locks your Worker to a specific Cloudflare Workers runtime version, ensuring compatibility even as Cloudflare updates the platform.                                                                                                                                                     |
-| `preview_urls`       | Enables (`true`) or disables (`false`) [preview URLs](https://developers.cloudflare.com/workers/configuration/previews/) for testing.                                                                                                                                                   |
-| `secrets.required`   | Lists the environment variables that Wrangler requires to be set as [secrets](https://developers.cloudflare.com/workers/configuration/secrets/) before the Worker can run: `FIREBASE_REALTIME_DATABASE_URL`, `FIREBASE_HIDDEN_PATH`, `IP_HASH_SALT`, `ADMIN_KEY`, and `MONITORING_KEY`. |
+| Field                | Purpose                                                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`               | Defines the **Worker project name**. This determines your public URL (e.g., `https://project-name.your-subdomain.workers.dev`).                                                            |
+| `main`               | Specifies the **entry point** of your Worker script. This file exports your main fetch handler.                                                                                            |
+| `compatibility_date` | Locks your Worker to a specific Cloudflare Workers runtime version, ensuring compatibility even as Cloudflare updates the platform.                                                        |
+| `preview_urls`       | Enables (`true`) or disables (`false`) [preview URLs](https://developers.cloudflare.com/workers/configuration/previews/) for testing.                                                      |
+| `secrets.required`   | Lists the environment variable that Wrangler requires to be set as a [secret](https://developers.cloudflare.com/workers/configuration/secrets/) before the Worker can run: `IP_HASH_SALT`. |
 
 ### Observability configuration
 
