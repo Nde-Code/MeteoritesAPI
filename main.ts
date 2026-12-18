@@ -182,7 +182,7 @@ async function handleRequest(req: Request, env: Env): Promise<Response> {
         let meteorite: Meteorite | undefined;
 
         if (idParameter) meteorite = meteoritesById.get(idParameter);
-        else if (nameParameter) meteorite = meteoritesByName.get(normalizeSearchText(nameParameter));
+        else meteorite = meteoritesByName.get(normalizeSearchText(nameParameter!));
 
         if (!meteorite) {
             logMessage('WARN', `No meteorite found using ${pathname + url.search}.`);

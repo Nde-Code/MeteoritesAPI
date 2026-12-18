@@ -287,6 +287,23 @@ describe('Worker request handler', () => {
         vi.doUnmock('../../src/utils.ts');
         const controlled = (await import('../../main.ts')).default;
         expect((await controlled.fetch(new Request('https://example.com/get?id=57167'), env)).status).toBe(200);
+
+        const yearResponse = await controlled.fetch(new Request('https://example.com/search?year=2000'), env);
+
+        expect(yearResponse.status).toBe(200);
+
+        expect(await yearResponse.json()).toMatchObject({
+            success: {
+                count: 1,
+                meteorites: [
+                    {
+                        id: '57167',
+                        year: 2000
+                    }
+                ]
+            }
+        });
+
         expect((await controlled.fetch(new Request('https://example.com/get?id=999'), env)).status).toBe(404);
         expect(
             (
