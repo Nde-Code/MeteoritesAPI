@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { HealthCheckResult } from '../../src/types/types.ts';
+
 describe('health check', () => {
     it('returns a healthy response for initialized caches', async () => {
         const { handleHealthCheck } = await import('../../src/health.ts');
         const response = await handleHealthCheck();
         expect(response.status).toBe(200);
-        const body = await response.json();
+        const body = (await response.json()) as HealthCheckResult;
         expect(body.status).toBe('healthy');
         expect(body.checks.cache_ready).toBe(true);
     });
@@ -23,7 +25,7 @@ describe('health check', () => {
         const { handleHealthCheck } = await import('../../src/health.ts');
         const response = await handleHealthCheck();
         expect(response.status).toBe(503);
-        const body = await response.json();
+        const body = (await response.json()) as HealthCheckResult;
         expect(body.status).toBe('unhealthy');
         expect(body.message).toBe('One or more endpoints may be unavailable.');
         vi.doUnmock('../../src/cache.ts');

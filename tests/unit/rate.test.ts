@@ -17,7 +17,7 @@ describe('rate limiting', () => {
 
     it('allows the first request and rejects a cached request', async () => {
         const cache = {
-            match: vi.fn(async () => null),
+            match: vi.fn(async (): Promise<Response | null> => null),
             put: vi.fn(async () => undefined)
         };
         vi.stubGlobal('caches', { default: cache });

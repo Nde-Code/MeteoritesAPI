@@ -52,21 +52,25 @@ Comments should only be added when a particular implementation detail or decisio
 
 The project uses npm scripts to provide the following commands:
 
-| Command                          | Description                                         |
-| -------------------------------- | --------------------------------------------------- |
-| `npm run cf:dev`                 | Start the local development server using Wrangler.  |
-| `npm run cf:deploy`              | Deploy the Worker.                                  |
-| `npm run cf:types`               | Generate Cloudflare Workers TypeScript definitions. |
-| `npm run cf:login`               | Authenticate with Cloudflare through Wrangler.      |
-| `npm run ts:check`               | Check TypeScript types without generating output.   |
-| `npm run fmt`                    | Format project files using Prettier.                |
-| `npm run fmt:check`              | Check formatting without modifying files.           |
-| `npm run test:unit`              | Run the unit test suite once.                       |
-| `npm run test:unit:coverage`     | Run unit tests and generate the coverage report.    |
-| `npm run test:integration`       | Run integration tests against the Worker.           |
-| `npm run test`                   | Run both unit and integration suites in sequence.   |
-| `npm run test:watch:unit`        | Run unit tests in watch mode.                       |
-| `npm run test:watch:integration` | Run integration tests in watch mode.                |
+| Command                          | Description                                           |
+| -------------------------------- | ----------------------------------------------------- |
+| `npm run cf:dev`                 | Start the local development server using Wrangler.    |
+| `npm run cf:deploy`              | Deploy the Worker.                                    |
+| `npm run cf:types`               | Generate Cloudflare Workers TypeScript definitions.   |
+| `npm run cf:login`               | Authenticate with Cloudflare through Wrangler.        |
+| `npm run ts:check`               | Check application, unit, and integration types.       |
+| `npm run ts:check:app`           | Check application types using the root configuration. |
+| `npm run ts:check:unit`          | Check types using the unit test configuration.        |
+| `npm run ts:check:integration`   | Check types using the Worker test configuration.      |
+| `npm run fmt`                    | Format project files using Prettier.                  |
+| `npm run fmt:check`              | Check formatting without modifying files.             |
+| `npm run check`                  | Check formatting, types, and both test suites.        |
+| `npm run test`                   | Run both unit and integration suites in sequence.     |
+| `npm run test:unit`              | Run the unit test suite once.                         |
+| `npm run test:unit:coverage`     | Run unit tests and generate the coverage report.      |
+| `npm run test:integration`       | Run integration tests against the Worker.             |
+| `npm run test:watch:unit`        | Run unit tests in watch mode.                         |
+| `npm run test:watch:integration` | Run integration tests in watch mode.                  |
 
 ## Testing
 
@@ -75,11 +79,15 @@ The project maintains two separate test suites:
 - **Unit tests:** Located in `tests/unit/`, these tests isolate individual source functions and use mocks where external dependencies are involved.
 - **Integration tests:** Located in `tests/integration/`, these tests use the Cloudflare Vitest plugin to execute the actual Worker.
 
-Run the complete test suite with `npm test`.
+Run the complete test suite with `npm run test`.
 
 You can also execute each suite individually using `npm run test:unit` or `npm run test:integration`.
 
-Unit test coverage can be generated with `npm run test:unit:coverage`. Reports are written to `coverage/`.
+Use `npm run test:unit:coverage` to generate coverage reports in `coverage/` and enforce the configured 100% thresholds for statements, branches, functions, and lines. Use `npm run test:watch:unit` or `npm run test:watch:integration` for continuous testing.
+
+Generate Worker types with `npm run cf:types` before checking TypeScript. Run `npm run ts:check` to check all three configurations, or use `npm run ts:check:app`, `npm run ts:check:unit`, and `npm run ts:check:integration` individually. Each check emits no files.
+
+Run `npm run check` for formatting, TypeScript checks, and both test suites in sequence.
 
 ## Commit messages
 

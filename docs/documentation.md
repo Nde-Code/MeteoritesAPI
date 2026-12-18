@@ -46,11 +46,13 @@ Generate Worker types with:
 npm run cf:types
 ```
 
-The Codespaces setup and CI workflow run this command. Run it again after changing Wrangler configuration, then check types with:
+The Codespaces setup and CI workflow run this command. Run it again after changing Wrangler configuration, then check application and test types with:
 
 ```bash
 npm run ts:check
 ```
+
+`npm run ts:check` checks the application, unit tests, and integration tests in sequence. Use `npm run ts:check:app`, `npm run ts:check:unit`, or `npm run ts:check:integration` to check a single configuration.
 
 ### Run, format, and test
 
@@ -67,7 +69,11 @@ npm run fmt
 npm run fmt:check
 ```
 
-Run the unit and integration test suites with `npm test`, or run them individually with `npm run test:unit` and `npm run test:integration`. The integration suite uses the Cloudflare Vitest plugin and requires `IP_HASH_SALT` in the local test environment. See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for the full command list and CI details.
+Run both suites with `npm run test`, or run them individually with `npm run test:unit` and `npm run test:integration`. The integration suite uses the Cloudflare Vitest plugin and requires `IP_HASH_SALT` in the local test environment.
+
+Use `npm run test:unit:coverage` to collect unit coverage and enforce the configured thresholds. Use `npm run test:watch:unit` or `npm run test:watch:integration` for continuous testing.
+
+Run `npm run check` for formatting, TypeScript checks, and both test suites in sequence. See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for the full command list and CI details.
 
 ### Deploy
 
