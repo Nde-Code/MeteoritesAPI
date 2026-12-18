@@ -84,6 +84,7 @@ jobs:
         run: npm ci
 
       - name: Create test environment variables
+        # Generate a test-only IP hash salt for the GitHub Actions VM, unrelated to production.
         run: echo "IP_HASH_SALT=$(openssl rand -hex 32)" > .dev.vars
 
       - name: Run Vitest integration tests
