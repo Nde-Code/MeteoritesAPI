@@ -83,7 +83,7 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Create test environment variables
+      - name: Generate test IP hash salt
         # Generate a test-only IP hash salt for the GitHub Actions VM, unrelated to production.
         run: echo "IP_HASH_SALT=$(openssl rand -hex 32)" > .dev.vars
 
@@ -130,7 +130,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Check meteorites dataset differences
+      - name: Check meteorite dataset integrity
         run: |
           python scripts/meteorites-diff.py \
             --local-file "data/meteorites.csv" \
