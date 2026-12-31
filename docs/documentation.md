@@ -6,7 +6,7 @@ Built on [Cloudflare Workers](https://workers.cloudflare.com/) with [Wrangler](h
 
 ## Getting started with GitHub Codespaces
 
-The repository includes a pre-configured [Dev Container](https://containers.dev/) for [GitHub Codespaces](https://github.com/features/codespaces). It installs Node.js 24 and runs `npm install`, writes `IP_HASH_SALT` from the Codespaces environment to `.dev.vars`, and generates Wrangler types. The authoritative setup is [`.devcontainer.json`](../.devcontainer.json).
+The repository includes a pre-configured [Dev Container](https://containers.dev/) for [GitHub Codespaces](https://github.com/features/codespaces). It installs Node.js 26 and runs `npm install`, writes `IP_HASH_SALT` from the Codespaces environment to `.dev.vars`, and generates Wrangler types. The authoritative setup is [`.devcontainer.json`](../.devcontainer.json).
 
 ### 1. Fork the repository
 

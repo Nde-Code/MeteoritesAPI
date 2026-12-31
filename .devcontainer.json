@@ -3,7 +3,7 @@
     "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
     "features": {
         "ghcr.io/devcontainers/features/node:1": {
-            "version": "24"
+            "version": "26"
         }
     },
     "postCreateCommand": "npm install && printf 'IP_HASH_SALT=\"%s\"\\n' \"$IP_HASH_SALT\" > .dev.vars && npm run cf:types",
